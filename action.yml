@@ -1,5 +1,5 @@
 name: Image provenance and metadata check
-description: Inspect embedded provenance signals in images before publishing a site. Summarize findings without uploading or editing images.
+description: Check image metadata for provenance signals in GitHub Actions without uploading or editing images.
 author: Victor Kuznetsov
 branding:
   icon: file-text
