@@ -1,0 +1,29 @@
+name: Check image provenance action
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -B test_action.py --fixtures
+      - id: check
+        uses: ./
+        with:
+          path: fixtures
+      - name: Verify counts and original images
+        env:
+          SCANNED: ${{ steps.check.outputs.scanned }}
+          FINDINGS: ${{ steps.check.outputs.findings }}
+          ERRORS: ${{ steps.check.outputs.errors }}
+        run: |
+          test "$SCANNED,$FINDINGS,$ERRORS" = 2,1,0
+          python3 -B - <<'PY'
+          from test_action import png
+          from pathlib import Path
+          assert Path("fixtures/tagged.png").read_bytes() == png(True)
+          assert Path("fixtures/plain.png").read_bytes() == png()
+          PY

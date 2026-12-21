@@ -1,0 +1,46 @@
+name: Image provenance and metadata check
+description: Inspect embedded provenance signals in images before publishing a site. Summarize findings without uploading or editing images.
+author: Victor Kuznetsov
+branding:
+  icon: file-text
+  color: blue
+inputs:
+  path:
+    description: Image or directory relative to the checkout.
+    default: '.'
+    required: false
+  fail-on-signal:
+    description: Fail when any embedded provenance signal is present, including non-AI signals.
+    default: 'false'
+    required: false
+outputs:
+  scanned:
+    description: Images successfully inspected.
+    value: ${{ steps.inspect.outputs.scanned }}
+  findings:
+    description: Images with provenance signals.
+    value: ${{ steps.inspect.outputs.findings }}
+  errors:
+    description: Images that could not be inspected.
+    value: ${{ steps.inspect.outputs.errors }}
+runs:
+  using: composite
+  steps:
+    - name: Inspect image metadata offline
+      id: inspect
+      shell: bash
+      env:
+        IMAGE_PATH: ${{ inputs.path }}
+        FAIL_ON_SIGNAL: ${{ inputs.fail-on-signal }}
+      run: |
+        set -euo pipefail
+        image=$(docker build --quiet - < "$GITHUB_ACTION_PATH/Dockerfile")
+        docker run --rm --network none --read-only --cap-drop ALL \
+          --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+          --tmpfs /tmp:rw,noexec,nosuid,size=128m \
+          -v "$GITHUB_WORKSPACE:/images:ro" \
+          -v "$GITHUB_ACTION_PATH/inspect_images.py:/inspect_images.py:ro" \
+          -v "$GITHUB_OUTPUT:/output:rw" -v "$GITHUB_STEP_SUMMARY:/summary:rw" \
+          -e IMAGE_PATH -e FAIL_ON_SIGNAL -e GITHUB_WORKSPACE=/images \
+          -e GITHUB_OUTPUT=/output -e GITHUB_STEP_SUMMARY=/summary \
+          "$image" python -I -B /inspect_images.py
