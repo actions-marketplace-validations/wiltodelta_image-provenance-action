@@ -1,10 +1,15 @@
 # Image provenance and metadata check
 
+[![CI](https://github.com/wiltodelta/image-provenance-action/actions/workflows/test.yml/badge.svg)](https://github.com/wiltodelta/image-provenance-action/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Review embedded provenance before publishing your own site images. The job summary lists relative filenames, signal types such as `exif_generator` and integrity clashes. Signals can describe non-AI content. Unknown means no supported signal was found. Metadata can be removed or forged.
+
+By [Victor Kuznetsov](https://wiltodelta.com/) · GitHub Action powered by [remove-ai-watermarks](https://github.com/wiltodelta/remove-ai-watermarks)
 
 ## Check site images
 
-Place this package at `.github/actions/provenance` in a trusted checkout. Adjust the image directory in this example.
+Add `wiltodelta/image-provenance-action@v1.0.0` (or pin its commit SHA, or vendor it at `.github/actions/provenance`) to a workflow and adjust the image directory:
 
 ```yaml
 name: Review site images
@@ -18,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/provenance
+      - uses: wiltodelta/image-provenance-action@v1.0.0
         id: images
         with:
           path: public/images
@@ -38,3 +43,7 @@ Each image gets one `remove-ai-watermarks identify --no-visible --json` invocati
 ## Verify locally
 
 With the Python and CLI versions from the Dockerfile on PATH, run `python3 -B test_action.py -v`. Tests generate temporary images. Run `actionlint .github/workflows/test.yml` to check the smoke workflow. It expects this package at the repository root and exercises Docker on Linux.
+
+## License
+
+MIT License. See [LICENSE](LICENSE) for details. Made by [Victor Kuznetsov](https://wiltodelta.com/).
